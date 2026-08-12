@@ -33,7 +33,11 @@ jobs:
       - name: Conferir que o texto traduzido está presente
         shell: pwsh
         run: |
-          $n = (Get-Content dados/traducoes.json -Raw | ConvertFrom-Json).PSObject.Properties.Count
+          # Nao usar .PSObject.Properties.Count: o PowerShell faz enumeracao de
+          # membros e devolve o .Count de CADA propriedade (11 mil "1"), em vez
+          # da quantidade de propriedades. Measure-Object conta de verdade.
+          $json = Get-Content dados/traducoes.json -Raw | ConvertFrom-Json
+          $n = ($json.PSObject.Properties | Measure-Object).Count
           Write-Host "termos no pacote: $n"
           if ($n -lt 1000) { throw "traducoes.json parece incompleto ($n termos)" }
 
