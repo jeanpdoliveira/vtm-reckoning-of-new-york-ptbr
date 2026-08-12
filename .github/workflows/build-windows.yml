@@ -1,0 +1,93 @@
+name: Executável para Windows
+
+# Gera o .exe num runner Windows de verdade. PyInstaller nao faz compilacao
+# cruzada, entao nao adianta tentar montar isso a partir do Linux.
+#
+# ATENCAO: o GitHub so executa workflows que estejam em .github/workflows/ NA
+# RAIZ do repositorio. O conteudo desta pasta (patcher/) e que deve ser a raiz.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependências
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Conferir que o texto traduzido está presente
+        shell: pwsh
+        run: |
+          $n = (Get-Content dados/traducoes.json -Raw | ConvertFrom-Json).PSObject.Properties.Count
+          Write-Host "termos no pacote: $n"
+          if ($n -lt 1000) { throw "traducoes.json parece incompleto ($n termos)" }
+
+      - name: Compilar
+        run: pyinstaller aplicar.spec
+
+      - name: Autoteste do executável
+        shell: pwsh
+        run: |
+          # Exercita o que o congelamento pode ter quebrado: import do UnityPy
+          # com seus binarios nativos, dados embutidos e acento no console.
+          $exe = "dist/Traducao-ptBR-Reckoning-of-New-York.exe"
+          $saida = (& $exe --autoteste 2>&1 | Out-String)
+          $codigo = $LASTEXITCODE
+          Write-Host $saida
+          Write-Host "codigo de saida: $codigo"
+          if ($saida -match "Traceback") { throw "o executavel quebrou com erro nao tratado" }
+          if (-not ($saida -match "autoteste OK")) { throw "o autoteste nao concluiu" }
+          if ($codigo -ne 0) { throw "esperava codigo 0, veio $codigo" }
+          exit 0
+
+      - name: Erro tratado quando o jogo não está instalado
+        shell: pwsh
+        run: |
+          # Sem jogo no runner, o programa deve sair com MENSAGEM e codigo 1.
+          # O runner apenda `exit $LASTEXITCODE` no fim de todo passo pwsh, e
+          # sem o `exit 0` final o passo ficaria vermelho mesmo passando.
+          $exe = "dist/Traducao-ptBR-Reckoning-of-New-York.exe"
+          $saida = (& $exe --verificar 2>&1 | Out-String)
+          $codigo = $LASTEXITCODE
+          Write-Host $saida
+          Write-Host "codigo de saida: $codigo"
+          if ($saida -match "Traceback") { throw "erro nao tratado em vez de mensagem" }
+          if (-not ($saida -match "Nao encontrei a instalacao do jogo")) {
+            throw "esperava a mensagem de jogo nao encontrado"
+          }
+          if ($codigo -ne 1) { throw "esperava codigo 1 (erro tratado), veio $codigo" }
+          exit 0
+
+      - name: Montar o pacote
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path pacote | Out-Null
+          Copy-Item dist/Traducao-ptBR-Reckoning-of-New-York.exe pacote/
+          Copy-Item README.md pacote/LEIA-ME.md
+          Compress-Archive -Path pacote/* -DestinationPath Traducao-ptBR-Windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Traducao-ptBR-Windows
+          path: Traducao-ptBR-Windows.zip
+
+      - name: Anexar à release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Traducao-ptBR-Windows.zip

@@ -1,0 +1,8 @@
+backup/
+traducao-ptBR-backup/
+__pycache__/
+*.pyc
+.venv/
+dist/
+build/
+*.spec.bak
