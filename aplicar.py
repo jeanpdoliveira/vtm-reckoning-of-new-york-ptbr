@@ -211,7 +211,9 @@ def comando_aplicar(args):
         else:
             fonte = arq
 
-        env = UnityPy.load(str(fonte))
+        # bytes, nao caminho: com caminho o UnityPy deixa o arquivo aberto e,
+        # no Windows, o os.replace por cima dele da "Acesso negado" (WinError 5)
+        env = UnityPy.load(fonte.read_bytes())
         obj = next((o for o in env.objects
                     if o.type.name == "MonoBehaviour" and o.path_id == a["path_id"]), None)
         if obj is None:
@@ -389,7 +391,7 @@ def comando_verificar(args):
     dados_dir = loc.pasta_dados(raiz)
     print(f"jogo: {raiz}\n")
     for a in loc.descobrir_assets(dados_dir):
-        env = UnityPy.load(str(a["arquivo"]))
+        env = UnityPy.load(a["arquivo"].read_bytes())
         obj = next(o for o in env.objects
                    if o.type.name == "MonoBehaviour" and o.path_id == a["path_id"])
         d = i2.parse(obj.get_raw_data())

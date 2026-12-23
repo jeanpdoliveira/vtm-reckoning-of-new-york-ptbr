@@ -11,6 +11,13 @@ jogo: a tradução entra no jogo e pronto.
 > Tradução **não oficial**, feita por fãs, sem fins lucrativos. Você precisa
 > ter o jogo. Veja o [aviso legal](AVISO-LEGAL.md).
 
+> **Versão 1.1 (dezembro de 2026): a instalação no Windows foi corrigida.**
+> Na versão 1.0 o programa parava com a mensagem
+> `[WinError 5] Acesso negado` e não instalava a tradução. Se isso aconteceu
+> com você, baixe a versão 1.1 e rode de novo. A versão 1.0 desfazia tudo
+> sozinha quando dava esse erro, então o seu jogo não foi alterado e não é
+> preciso fazer nada antes.
+
 ---
 
 # Como instalar
@@ -27,8 +34,9 @@ arquivos.
 
 ### 1. Baixe o arquivo
 
-Vá em **[Releases](../../releases)** (link também na coluna direita desta
-página) e baixe o arquivo **`Traducao-ptBR-Windows.zip`**.
+Vá em **[Releases](../../releases/latest)** (link também na coluna direita
+desta página) e baixe o arquivo **`Traducao-ptBR-Windows.zip`** da versão
+mais recente (**v1.1** ou mais nova). A v1.0 não funciona no Windows.
 
 ### 2. Extraia
 
@@ -75,15 +83,24 @@ No jogo: Settings > Language > "Português (Brasil)"
 
 ### 6. Abra o jogo e troque o idioma
 
-No menu principal do jogo:
+O jogo abre em inglês. No menu principal:
 
-**Settings** → **Language** → **Português (Brasil)**
+**Settings** → **Text** → **Language**: clique na seta da direita até aparecer
+**Português (Brasil)**.
 
-Pronto. O jogo está em português.
+Na mesma hora os menus mudam para português (Configurações, Idioma, Novo jogo,
+Continuar...). Volte ao menu e jogue. O jogo guarda a escolha, então só precisa
+fazer isso uma vez.
 
 ---
 
 # Se der algum problema
+
+### "FALHOU no meio da instalação: [WinError 5] Acesso negado"
+
+Você está usando a versão 1.0, que tinha esse defeito no Windows. Baixe a
+versão mais recente em **[Releases](../../releases/latest)** e rode de novo.
+Nada no seu jogo foi alterado pela tentativa anterior.
 
 ### "O Windows protegeu o computador" / tela azul do SmartScreen
 
@@ -235,6 +252,14 @@ Três detalhes que custaram caro para descobrir:
    diferentes lojas e **recusa educadamente** uma versão que não reconheça, em
    vez de corromper a instalação.
 
+4. **No Windows, arquivo aberto não pode ser substituído.** A versão 1.0 abria
+   os arquivos do jogo pelo caminho, e eles continuavam abertos na hora de
+   gravar a versão traduzida por cima. O Linux aceita isso; o Windows recusa
+   com "Acesso negado". Desde a 1.1 o programa lê cada arquivo inteiro para a
+   memória e não deixa nenhum aberto. O teste em `tests/` simula a regra do
+   Windows em qualquer sistema e roda no GitHub antes de cada `.exe` ser
+   gerado.
+
 Antes de escrever qualquer coisa, o programa lê e valida tudo e monta o
 resultado na memória. Se algo falhar no meio da gravação, os arquivos já
 escritos voltam ao original automaticamente. O backup fica em
@@ -279,10 +304,24 @@ num formato simples de `nome do termo` → `texto em português`.
 
 # Limitações conhecidas
 
-- Testado na versão da Steam. GOG e Epic devem funcionar, mas ainda não foram
-  testados — se você usar uma dessas, conte como foi numa issue.
+- Testado no Windows 11 com a versão da Steam (atualização de dezembro de
+  2026). GOG e Epic devem funcionar, mas ainda não foram testados. Se você usar
+  uma dessas, conte como foi numa issue.
+- Em Configurações, o texto "Velocidade do avanço automático" é comprido e
+  encosta na barra ao lado. É só visual, não atrapalha.
 - Não altera texto que esteja desenhado dentro de imagem.
 - Uma atualização do jogo desfaz a tradução; basta reaplicar.
+
+---
+
+# Versões
+
+- **v1.1 (dezembro de 2026):** corrige a instalação no Windows. A 1.0 parava
+  com "[WinError 5] Acesso negado" em todo computador com Windows. Mesmo texto
+  traduzido da 1.0 (11.141 termos). Entrou um teste automático que pega esse
+  erro antes de gerar o `.exe`.
+- **v1.0 (agosto de 2026):** primeira versão. Funciona pelo modo avançado no
+  Linux e no Steam Deck, mas o `.exe` não instala no Windows.
 
 ---
 
