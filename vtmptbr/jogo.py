@@ -250,7 +250,7 @@ def descobrir_assets(dados, ao_vivo=None):
         if ao_vivo:
             ao_vivo(arq.name)
         try:
-            env = UnityPy.load(str(arq))
+            env = UnityPy.load(arq.read_bytes())
         except Exception:
             continue
         for obj in env.objects:
